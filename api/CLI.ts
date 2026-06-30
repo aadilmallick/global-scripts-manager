@@ -1,6 +1,7 @@
 import { spawnSync, spawn, execFile } from "node:child_process";
 import path from "node:path";
 import os from "node:os";
+import process from "node:process";
 
 interface ProcessOptions {
   cwd?: string;
@@ -17,17 +18,83 @@ class LinuxError extends Error {
 
 export default class CLI {
   static isLinux() {
-    const platform = os.platform();
-    return platform === "linux";
+    return os.platform() === "linux";
   }
 
   static isWindows() {
-    const platform = os.platform();
-    return platform === "win32";
+    return os.platform() === "win32";
+  }
+
+  static isMacOS() {
+    return os.platform() === "darwin";
+  }
+
+  static getShell() {
+    const shell = process.env.SHELL || "";
+    if (shell.includes("zsh")) return "zsh";
+    if (shell.includes("bash")) return "bash";
+    if (this.isWindows()) {
+      if (process.env.PSModulePath) return "powershell";
+      return "cmd";
+    }
+    return "sh";
   }
 
   static getAbsolutePath(filePath: string) {
     return path.join(__dirname, path.normalize(filePath));
+  }
+
+  static async copyToClipboard(text: string) {
+    let command = "";
+    let args: string[] = [];
+
+    if (this.isMacOS()) {
+      command = "pbcopy";
+    } else if (this.isWindows()) {
+      command = "clip";
+    } else if (this.isLinux()) {
+      // Check if xclip exists
+      try {
+        spawnSync("xclip", ["-version"]);
+        command = "xclip";
+        args = ["-selection", "clipboard"];
+      } catch {
+        try {
+          spawnSync("wl-copy", ["--version"]);
+          command = "wl-copy";
+        } catch {
+          throw new Error("Could not find xclip or wl-copy for clipboard support");
+        }
+      }
+    } else {
+      throw new Error("Clipboard not supported on this platform");
+    }
+
+    return new Promise((resolve, reject) => {
+      const child = spawn(command, args, {
+        stdio: ["piped", "ignore", "pipe"],
+      });
+
+      child.stdin?.write(text);
+      child.stdin?.end();
+
+      let stderr = "";
+      child.stderr?.on("data", (data) => {
+        stderr += data.toString();
+      });
+
+      child.on("close", (code) => {
+        if (code !== 0) {
+          reject(new Error(`Clipboard command failed with code ${code}: ${stderr}`));
+        } else {
+          resolve(undefined);
+        }
+      });
+
+      child.on("error", (err) => {
+        reject(err);
+      });
+    });
   }
 
   /**

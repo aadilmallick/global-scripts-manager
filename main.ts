@@ -8,7 +8,7 @@ import {
 } from "./api/cliUtilities.ts";
 import {
   addToPath,
-  createBashFile,
+  createScriptFile,
   FileManager,
   removeFromPath,
   upsertFolder,
@@ -108,7 +108,8 @@ async function copyScriptToClipboard() {
   if (!script) return;
   const scriptPath = script.filepath;
   try {
-    await CLI.linux(`cat ${scriptPath} | pbcopy`);
+    const content = await FileManager.readFile(scriptPath);
+    await CLI.copyToClipboard(content);
     console.log("script copied to clipboard");
   } catch (e) {
     console.error("Error copying script to clipboard:", e);
@@ -160,7 +161,10 @@ async function createScript() {
   // once you have final script name, you can create the folder, then create the script.
   const { succeed } = showLoader("Creating script...");
   await upsertFolder(pathsHandler.getFolderPathForScript(newScript));
-  await createBashFile(newScript.filepath);
+  const finalFilepath = await createScriptFile(newScript.filepath);
+  if (finalFilepath !== newScript.filepath) {
+    scriptModel.editScript(newScript, { filepath: finalFilepath });
+  }
   succeed();
 
   // add description
@@ -428,8 +432,14 @@ async function openScriptInEditor() {
 }
 
 async function openPathInEditor(path: string) {
+  const openCommand = CLI.isWindows()
+    ? "start"
+    : CLI.isMacOS()
+    ? "open"
+    : "xdg-open";
+
   const editor = await showQuickPick(
-    ["code", "cursor", "nano", "vi", "open"] as const,
+    ["code", "cursor", "nano", "vi", openCommand] as const,
     "choose an editor:"
   );
   if (!editor) return;
