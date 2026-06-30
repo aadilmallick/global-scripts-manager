@@ -1,15 +1,32 @@
+import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
+import CLI from "./CLI.ts";
 
 async function getShellProfileContents() {
   // Detect the user's shell and profile file
-  const shell = process.env.SHELL || "";
+  const shell = CLI.getShell();
   let profileFile = "";
-  if (shell.includes("zsh")) {
+
+  if (shell === "powershell") {
+    try {
+      const { stdout } = spawnSync("powershell", ["-Command", "$PROFILE"], {
+        encoding: "utf8",
+      });
+      profileFile = stdout.trim();
+    } catch {
+      profileFile = path.join(
+        os.homedir(),
+        "Documents",
+        "WindowsPowerShell",
+        "Microsoft.PowerShell_profile.ps1"
+      );
+    }
+  } else if (shell === "zsh") {
     profileFile = path.join(os.homedir(), ".zshrc");
-  } else if (shell.includes("bash")) {
+  } else if (shell === "bash") {
     profileFile = path.join(os.homedir(), ".bashrc");
   } else {
     // fallback
@@ -19,39 +36,59 @@ async function getShellProfileContents() {
   // Check if already present
   let content = "";
   try {
-    content = await fs.readFile(profileFile, { encoding: "utf-8" });
+    if (await FileManager.exists(profileFile)) {
+      content = await fs.readFile(profileFile, { encoding: "utf-8" });
+    }
   } catch (e) {
     console.error(e);
     // File may not exist, will be created
   }
-  return { profileFile, content };
+  return { profileFile, content, shell };
 }
 
 export async function addToPath(folderPath: string) {
-  const { profileFile, content } = await getShellProfileContents();
-  const exportLine = `export PATH="$PATH:${folderPath}"\n`;
+  const { profileFile, content, shell } = await getShellProfileContents();
+  let exportLine = "";
 
-  if (content.includes(exportLine.trim())) {
+  if (shell === "powershell") {
+    exportLine = `if (-not $env:PATH.split(';').Contains('${folderPath}')) { $env:PATH += ';${folderPath}' }\n`;
+  } else {
+    // Even on Windows, Bash/Zsh use ':' as delimiter
+    exportLine = `export PATH="$PATH:${folderPath}"\n`;
+  }
+
+  if (content.includes(folderPath)) {
     console.log(`${folderPath} already in your PATH.`);
     return;
   }
 
+  // Ensure directory for profile exists (especially for PowerShell)
+  await fs.mkdir(path.dirname(profileFile), { recursive: true });
+
   // Append to profile
   await fs.appendFile(profileFile, exportLine);
   console.log(`Added ${folderPath} to your PATH in ${profileFile}.`);
-  console.log(`Please run: source ${profileFile} or restart your terminal.`);
+  if (shell === "powershell") {
+    console.log(`Please restart your PowerShell session.`);
+  } else {
+    console.log(`Please run: source ${profileFile} or restart your terminal.`);
+  }
 }
 
 export async function removeFromPath(folderPath: string) {
-  const { profileFile, content } = await getShellProfileContents();
+  const { profileFile, content, shell } = await getShellProfileContents();
 
-  const exportLine = `export PATH="$PATH:${folderPath}"\n`;
+  let exportLine = "";
+  if (shell === "powershell") {
+    exportLine = `if (-not $env:PATH.split(';').Contains('${folderPath}')) { $env:PATH += ';${folderPath}' }`;
+  } else {
+    exportLine = `export PATH="$PATH:${folderPath}"`;
+  }
 
-  if (content.includes(exportLine.trim())) {
-    const newContent = content.replace(exportLine, "");
+  if (content.includes(exportLine)) {
+    const newContent = content.replace(exportLine + "\n", "").replace(exportLine, "");
     await fs.writeFile(profileFile, newContent);
     console.log(`Removed ${folderPath} from your PATH in ${profileFile}.`);
-    console.log(`Please run: source ${profileFile} or restart your terminal.`);
   } else {
     console.log(`${folderPath} not found in your PATH.`);
   }
@@ -67,10 +104,24 @@ export async function upsertFolder(folderPath: string) {
   }
 }
 
-export async function createBashFile(filepath: string) {
-  await fs.writeFile(filepath, "#!/bin/bash\n\necho 'hello'", {
+export async function createScriptFile(filepath: string) {
+  const shell = CLI.getShell();
+  let content = "";
+  let finalFilepath = filepath;
+
+  if (shell === "powershell") {
+    content = "Write-Host 'hello'";
+    if (!filepath.endsWith(".ps1")) {
+      finalFilepath += ".ps1";
+    }
+  } else {
+    content = "#!/bin/bash\n\necho 'hello'";
+  }
+
+  await fs.writeFile(finalFilepath, content, {
     mode: 0o777,
   });
+  return finalFilepath;
 }
 
 export class FileManager {
