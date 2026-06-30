@@ -29,6 +29,7 @@ import {
   green,
 } from "jsr:@std/internal@^1.0.5/styles";
 import CLI from "./api/CLI.ts";
+import { spawn } from "node:child_process";
 // Learn more at https://docs.deno.com/runtime/manual/examples/module_metadata#concepts
 
 const pathsHandler = new PathsHandler(
@@ -438,23 +439,41 @@ async function openPathInEditor(path: string) {
     ? "open"
     : "xdg-open";
 
-  const editor = await showQuickPick(
-    ["code", "cursor", "nano", "vi", openCommand] as const,
+  const editorSelection = (await showQuickPick(
+    ["code", "cursor", "nano", "vi", "vim", openCommand] as const,
     "choose an editor:"
-  );
-  if (!editor) return;
-  const { succeed, fail } = showLoader("Opening script in editor...");
-  try {
-    // await CLI.linux(`${editor} ${path}`);
-    const cmd = new Deno.Command(editor, {
-      args: [path],
-      stdout: "inherit",
-      stderr: "inherit",
-    });
-    await cmd.output();
-    succeed();
-  } catch (e) {
-    console.error(e);
-    fail();
+  )) as string | undefined;
+
+  if (!editorSelection) return;
+
+  const terminalEditors = ["nano", "vi", "vim"];
+
+  if (terminalEditors.includes(editorSelection)) {
+    try {
+      CLI.openInNewTerminal(editorSelection, path);
+      Deno.exit(0);
+    } catch (e) {
+      console.error(red("Could not open editor in new terminal"));
+      console.error(e);
+    }
+  } else {
+    try {
+      if (CLI.isWindows() && editorSelection === "start") {
+        spawn("cmd", ["/c", "start", '""', path], {
+          detached: true,
+          stdio: "ignore",
+          shell: true,
+        }).unref();
+      } else {
+        spawn(editorSelection, [path], {
+          detached: true,
+          stdio: "ignore",
+        }).unref();
+      }
+      Deno.exit(0);
+    } catch (e) {
+      console.error(red(`Could not open editor: ${editorSelection}`));
+      console.error(e);
+    }
   }
 }

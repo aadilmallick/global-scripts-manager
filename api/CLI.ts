@@ -195,4 +195,63 @@ export default class CLI {
       throw new LinuxError(command);
     }
   }
+
+  static openInNewTerminal(editor: string, filePath: string) {
+    if (this.isWindows()) {
+      const command = `${editor} "${filePath}"`;
+      spawn("cmd", ["/c", "start", "cmd", "/c", command], {
+        detached: true,
+        stdio: "ignore",
+      }).unref();
+    } else if (this.isMacOS()) {
+      // Escape double quotes for AppleScript
+      const escapedFilePath = filePath.replace(/"/g, '\\"');
+      const appleScriptCommand = `${editor} \\"${escapedFilePath}\\"`;
+      spawn(
+        "osascript",
+        ["-e", `tell application "Terminal" to do script "${appleScriptCommand}"`],
+        {
+          detached: true,
+          stdio: "ignore",
+        }
+      ).unref();
+    } else {
+      const terminals = [
+        "x-terminal-emulator",
+        "gnome-terminal",
+        "konsole",
+        "xfce4-terminal",
+        "xterm",
+      ];
+      let terminalFound = false;
+
+      for (const terminal of terminals) {
+        try {
+          // Check if terminal exists using which
+          const { status } = spawnSync("which", [terminal]);
+          if (status !== 0) continue;
+
+          let args: string[] = [];
+          if (terminal === "gnome-terminal") {
+            args = ["--", editor, filePath];
+          } else {
+            args = ["-e", `${editor} "${filePath}"`];
+          }
+
+          spawn(terminal, args, {
+            detached: true,
+            stdio: "ignore",
+          }).unref();
+          terminalFound = true;
+          break;
+        } catch {
+          continue;
+        }
+      }
+
+      if (!terminalFound) {
+        throw new Error("Could not find a terminal emulator");
+      }
+    }
+  }
 }
