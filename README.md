@@ -11,20 +11,33 @@ A command-line tool for managing global scripts across your system. This tool he
 
 Built with Deno, this tool provides an interactive interface to streamline your script management workflow. It maintains a central repository of your scripts while handling all the complexity of making them globally accessible.
 
+## Documentation
+
+- **User guide & architecture:** [`DOCS/`](DOCS/README.md) — getting started, usage, data model, API reference, development notes
+- **Agent/contributor orientation:** [`AGENTS.md`](AGENTS.md)
+
 ## Installation
 
-Just manually download the executable from the [releases](https://github.com/aadildev/global-scripts-manager/releases) page.
+Download the binary for your platform from the [releases](https://github.com/aadildev/global-scripts-manager/releases) page:
 
-You can use it like so:
+- Linux x86_64: `gsm-linux-x86_64`
+- Linux ARM64: `gsm-linux-aarch64`
+- Windows x86_64: `gsm-windows-x86_64.exe`
+- Windows ARM64: `gsm-windows-aarch64.exe`
+- macOS Intel: `gsm-macos-x86_64`
+- macOS Apple Silicon: `gsm-macos-aarch64`
+
+On macOS/Linux, make it executable and run it:
 
 ```bash
-./gsm
+chmod +x gsm-<platform>
+./gsm-<platform>
 ```
 
-Or add it to your path for global use:
+Or add it to your path for global use (replace the filename with the asset you downloaded):
 
 ```bash
-mv gsm /usr/local/bin/gsm
+mv gsm-linux-x86_64 /usr/local/bin/gsm
 ```
 
 Verify installation:

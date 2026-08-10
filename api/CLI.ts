@@ -72,7 +72,7 @@ export default class CLI {
 
     return new Promise((resolve, reject) => {
       const child = spawn(command, args, {
-        stdio: ["piped", "ignore", "pipe"],
+        stdio: ["pipe", "ignore", "pipe"],
       });
 
       child.stdin?.write(text);

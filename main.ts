@@ -140,7 +140,7 @@ async function createScript() {
       console.log("Let's try that again ...");
       continue;
     }
-    if (!scriptModel.isScriptNameUnique(finalScriptName)) {
+    if (!scriptModel.isScriptNameUnique(scriptName)) {
       console.log(
         "Script name already exists. Please choose a different name."
       );
