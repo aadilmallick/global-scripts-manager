@@ -12,7 +12,7 @@ Guidance for AI agents and developers working on **Global Scripts Manager (GSM)*
 - **Stack:** [Deno 2](https://docs.deno.com) + TypeScript. Node built-ins via `node:` imports. UI deps pulled from npm (`ora`, `inquirer`, `@inquirer/prompts`, `gradient-string`, `figlet`). Colors via `jsr:@std/internal/styles`. CI pins Deno `v2.9.3` for Windows ARM64 compilation.
 - **State/persistence:** No database. Script metadata is stored as JSON at `~/.global_scripts_manager/scripts.json` (or `$ROOT_FOLDER/scripts.json`); script bodies live in `~/.global_scripts_manager/scripts/<name>-<id>/<name>`.
 - **Target platforms:** macOS, Linux, Windows (shell-profile-based PATH editing, per-OS clipboard/terminal handling).
-- **Deployment:** GitHub Actions tests and cross-compiles Linux x86_64/ARM64, Windows x86_64/ARM64, and macOS x86_64/ARM64 binaries. It uploads immutable workflow artifacts on `main` pushes and PRs, and publishes the binaries as GitHub Release assets on `v*` tag pushes. Docker image also provided.
+- **Deployment:** GitHub Actions tests and cross-compiles Linux x86_64/ARM64, Windows x86_64/ARM64, and macOS x86_64/ARM64 binaries. It uploads immutable workflow artifacts on `main` pushes and PRs, publishes binaries plus checksums as GitHub Release assets on `v*` tag pushes, and maintains a generated Homebrew formula. `install.sh` provides the macOS/Linux curl installer. Docker image also provided.
 
 ## 2. Quick commands
 
@@ -43,7 +43,10 @@ api/
   tags.ts          Tag parsing/collection helpers
   cliUtilities.ts  Prompt/spinner/streaming UI helpers (inquirer, ora, figlet)
 .github/workflows/
-  create_executable.yaml   CI: test, cross-compile, upload artifacts, publish tagged releases
+  create_executable.yaml   CI: test, cross-compile, upload artifacts, publish releases, update formula
+scripts/
+  generate_homebrew_formula.sh  Release checksum + Homebrew formula generator
+install.sh              macOS/Linux curl installer
 Dockerfile / docker-compose.yml   Containerized runs (IN_DOCKER=true)
 ```
 
@@ -77,6 +80,9 @@ Dockerfile / docker-compose.yml   Containerized runs (IN_DOCKER=true)
 | `IN_DOCKER` | Any truthy value disables the streaming text effect (plain `console.log`). |
 | `SHELL` / `PSModulePath` | Used by `CLI.getShell()` to detect zsh/bash/powershell/cmd for PATH edits & script templates. |
 | `TF_BUILD`, `AGENT_NAME` (CI) | Read by chalk (npm dep) — the reason tests need `--allow-env`. |
+| `GSM_REPOSITORY` | Overrides the GitHub `owner/repository` used by `install.sh` and formula generation. |
+| `GSM_VERSION` | Pins `install.sh` to a release version instead of the latest release. |
+| `INSTALL_DIR` | Overrides the default `~/.local/bin` install location used by `install.sh`. |
 
 ## 7. Known issues & pitfalls (verified)
 

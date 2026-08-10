@@ -31,6 +31,35 @@ Welcome to Global Scripts Manager. What would you like to do with your scripts t
 
 > **Note:** `deno run` does not enforce strict type-checking in Deno 2 (use `deno check` for that). First run will prompt you to create a script — the data directory is created on demand.
 
+## Install a prebuilt binary
+
+### macOS/Linux: one-command installer
+
+Install the latest release with:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/aadilmallick/global-scripts-manager/main/install.sh | sh
+```
+
+The installer detects the operating system and CPU architecture, verifies the binary against the release `SHA256SUMS`, and installs `gsm` to `~/.local/bin`. Customize it with `INSTALL_DIR` or pin a version with `GSM_VERSION`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/aadilmallick/global-scripts-manager/main/install.sh | INSTALL_DIR=/usr/local/bin GSM_VERSION=1.0.0 sh
+```
+
+Supported installer targets are macOS/Linux x86_64 and ARM64. Windows users should download the Windows `.exe` asset from a Release.
+
+### Homebrew
+
+After a versioned release exists, add the project tap and install GSM on macOS or Linux:
+
+```bash
+brew tap aadilmallick/global-scripts-manager https://github.com/aadilmallick/global-scripts-manager.git
+brew install gsm
+```
+
+The explicit repository URL is required because this repository is not named with Homebrew's conventional `homebrew-*` prefix. Homebrew selects the matching Intel or ARM64 release asset and verifies its SHA-256 checksum. Upgrade later with `brew upgrade gsm`.
+
 ## Build a standalone binary
 
 ```bash
@@ -66,7 +95,7 @@ which gsm
 
 ### Installing the prebuilt binary
 
-Version tags matching `v*` (for example `v1.0.0`) automatically create a GitHub Release containing Linux x86_64/ARM64, Windows x86_64/ARM64, and both macOS architecture-specific binaries. Pushes to `main` and pull requests targeting `main` also build all six binaries, but those are temporary GitHub Actions artifacts retained for 14 days rather than public Releases.
+Version tags matching `v*` (for example `v1.0.0`) automatically create a GitHub Release containing Linux x86_64/ARM64, Windows x86_64/ARM64, and both macOS architecture-specific binaries, plus `SHA256SUMS` and a versioned Homebrew formula. The formula is also persisted to `Formula/gsm.rb` on `main` for the tap install command. Pushes to `main` and pull requests targeting `main` also build all six binaries, but those are temporary GitHub Actions artifacts retained for 14 days rather than public Releases.
 
 ## Run in Docker
 

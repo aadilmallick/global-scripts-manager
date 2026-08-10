@@ -18,7 +18,36 @@ Built with Deno, this tool provides an interactive interface to streamline your 
 
 ## Installation
 
-Download the binary for your platform from the [releases](https://github.com/aadildev/global-scripts-manager/releases) page:
+### macOS/Linux: one-command installer
+
+Install the latest release with one command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/aadilmallick/global-scripts-manager/main/install.sh | sh
+```
+
+The installer detects macOS/Linux and x86_64/ARM64, verifies the downloaded binary against the release `SHA256SUMS`, and installs `gsm` to `~/.local/bin`. Use `INSTALL_DIR` to choose another location or `GSM_VERSION` to install a specific tag:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/aadilmallick/global-scripts-manager/main/install.sh | INSTALL_DIR=/usr/local/bin GSM_VERSION=1.0.0 sh
+```
+
+### Homebrew
+
+After the first versioned release, add the project tap and install GSM:
+
+```bash
+brew tap aadilmallick/global-scripts-manager https://github.com/aadilmallick/global-scripts-manager.git
+brew install gsm
+```
+
+The explicit repository URL is required because this repository is not named with Homebrew's conventional `homebrew-*` prefix. Once tapped, upgrades work normally with `brew upgrade gsm`.
+
+The formula selects the correct macOS/Linux x86_64 or ARM64 release asset and verifies it with SHA-256. Homebrew does not support this formula on Windows.
+
+### Manual binary download
+
+Download the binary for your platform from the [releases](https://github.com/aadilmallick/global-scripts-manager/releases) page:
 
 - Linux x86_64: `gsm-linux-x86_64`
 - Linux ARM64: `gsm-linux-aarch64`

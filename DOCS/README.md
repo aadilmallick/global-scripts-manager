@@ -8,7 +8,7 @@ Welcome to the documentation for **Global Scripts Manager (GSM)**, an interactiv
 
 | Document | Audience | What it covers |
 |---|---|---|
-| [Getting Started](getting-started.md) | Users & contributors | Prerequisites, running from source, installing the binary, Docker |
+| [Getting Started](getting-started.md) | Users & contributors | Prerequisites, curl/Homebrew installation, source builds, binaries, Docker |
 | [Usage](usage.md) | End users | Full walkthrough of the interactive menu: create, delete, edit, list, copy, open, quit |
 | [Architecture](architecture.md) | Contributors | High-level design, module responsibilities, request/data flow, reactive state |
 | [Data Model](data-model.md) | Users & contributors | The `Script` shape, `scripts.json` schema, on-disk layout, PATH behavior, env vars |
@@ -36,7 +36,7 @@ Companion file: [`AGENTS.md`](../AGENTS.md) at the repo root is a condensed, cod
 | Tests (`deno test -A main_test.ts`) | ✅ 1 passing |
 | Type-check (`deno check ...`) | ✅ Works |
 | Binary build (`deno compile -A -o gsm main.ts`) | ✅ Works |
-| CI (GitHub Actions) | ✅ Tests and four cross-platform binaries on main/PR; releases on `v*` tags |
+| CI (GitHub Actions) | ✅ Tests and six cross-platform binaries on main/PR; releases, checksums, and Homebrew formula on `v*` tags |
 
 Details in [Development → Known issues](development.md#known-issues).
 

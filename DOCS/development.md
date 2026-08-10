@@ -59,6 +59,8 @@ Use `deno test -A ...` (or add `--allow-env`) when running tests.
 
 Workflow: `.github/workflows/create_executable.yaml`
 
+Installation assets: `install.sh` and the generated `Formula/gsm.rb`.
+
 The workflow runs tests, then uses a Deno cross-compilation matrix from `ubuntu-latest`:
 
 | Platform | Deno target | Binary |
@@ -76,7 +78,7 @@ Deno downloads the matching standalone runtime for each target, so native Window
 |---|---|
 | Push to `main` | Tests and all six binaries are built; each is uploaded as a 14-day artifact (`gsm-linux-x86_64`, `gsm-linux-aarch64`, `gsm-windows-x86_64`, `gsm-windows-aarch64`, `gsm-macos-x86_64`, `gsm-macos-aarch64`). |
 | Pull request targeting `main` | Tests and all six binaries are built and uploaded with the same artifact names. |
-| Tag push matching `v*` (for example `v1.2.0`) | Tests and all six binaries are built; the workflow creates a GitHub Release with generated release notes and attaches all binaries as assets. |
+| Tag push matching `v*` (for example `v1.2.0`) | Tests and all six binaries are built; the workflow generates `SHA256SUMS` and a Homebrew formula, creates a GitHub Release with generated release notes, attaches all release assets, and updates `Formula/gsm.rb` on `main`. |
 | `workflow_dispatch` | Runs the test and build jobs manually; it does not publish a release. |
 
 The release job downloads the immutable matrix artifacts and attaches the binaries to the tag's GitHub Release. It requests `contents: write` only for that job; normal test/build runs use read-only repository permissions. The `deno compile` step also performs strict type-checking; with the `copyToClipboard` fix in place it passes (see [Known issues](#known-issues) for the history).
@@ -89,6 +91,23 @@ git push origin v1.0.0
 ```
 
 Release assets are intended for end users; workflow artifacts are temporary build outputs available from the Actions run and expire after 14 days.
+
+### Consumer installation
+
+The tagged release job generates a checksum manifest for all six binaries and a Homebrew formula for the four macOS/Linux binaries. The formula is committed to `Formula/gsm.rb` on `main`, turning this repository into a Homebrew tap. Because the repository is not named with Homebrew's conventional `homebrew-*` prefix, consumers add it with its explicit Git URL:
+
+```bash
+brew tap aadilmallick/global-scripts-manager https://github.com/aadilmallick/global-scripts-manager.git
+brew install gsm
+```
+
+The Unix installer is available at `install.sh` and can be run without cloning the repository:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/aadilmallick/global-scripts-manager/main/install.sh | sh
+```
+
+The installer supports macOS/Linux x86_64 and ARM64, verifies `SHA256SUMS`, and defaults to `~/.local/bin`. Windows users should use the `.exe` release assets.
 
 ## Known issues
 

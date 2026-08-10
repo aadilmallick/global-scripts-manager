@@ -58,7 +58,7 @@ temporary_directory=$(mktemp -d 2>/dev/null || mktemp -d -t gsm-install)
 cleanup() {
   rm -rf "$temporary_directory"
 }
-trap cleanup EXIT INT TERM
+trap cleanup 0 INT TERM
 
 binary_path="${temporary_directory}/${asset}"
 checksums_path="${temporary_directory}/SHA256SUMS"
