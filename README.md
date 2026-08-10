@@ -13,8 +13,11 @@ Built with Deno, this tool provides an interactive interface to streamline your 
 
 ## Documentation
 
+- **Project landing page:** [global-scripts-manager.github.io](https://aadilmallick.github.io/global-scripts-manager/)
 - **User guide & architecture:** [`DOCS/`](DOCS/README.md) — getting started, usage, data model, API reference, development notes
 - **Agent/contributor orientation:** [`AGENTS.md`](AGENTS.md)
+
+The landing page source lives in [`site/`](site/) and is deployed to GitHub Pages by [`.github/workflows/deploy-pages.yaml`](.github/workflows/deploy-pages.yaml). In repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions** once.
 
 ## Installation
 

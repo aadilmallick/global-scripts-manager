@@ -67,9 +67,13 @@ Use `deno test -A ...` (or add `--allow-env`) when running tests.
 
 ## CI & releases
 
+### GitHub Pages
+
+The public landing page lives in [`site/index.html`](../site/index.html) and deploys through [`.github/workflows/deploy-pages.yaml`](../.github/workflows/deploy-pages.yaml) on pushes to `main` (or manually with **Run workflow**). For the first deployment, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** in the repository. The site intentionally uses the pinned Tailwind Play CDN in the browser so it remains a single static HTML file with no frontend build step.
+
 Workflow: `.github/workflows/create_executable.yaml`
 
-Installation assets: `install.sh` and the generated `Formula/gsm.rb`.
+Installation assets: `install.sh` and the generated `Formula/gsm.rb`. The source generator at [`scripts/generate_homebrew_formula.sh`](../scripts/generate_homebrew_formula.sh) is intentionally tracked even though runtime-created script files under `scripts/` are ignored; the release job verifies that it exists before generating assets.
 
 The workflow runs tests, then uses a Deno cross-compilation matrix from `ubuntu-latest`:
 

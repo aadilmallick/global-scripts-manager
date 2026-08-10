@@ -1,5 +1,7 @@
 node_modules
 .env
-scripts/**/*
+
+# Runtime-created script files are ignored, but the release helper is source code.
+scripts/*
+!scripts/generate_homebrew_formula.sh
 scripts.json
-scripts

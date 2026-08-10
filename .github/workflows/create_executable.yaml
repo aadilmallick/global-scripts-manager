@@ -93,6 +93,9 @@ jobs:
           path: release-assets
           merge-multiple: true
 
+      - name: Verify release helper
+        run: test -f scripts/generate_homebrew_formula.sh
+
       - name: Generate checksums and Homebrew formula
         env:
           WORKSPACE_DIR: ${{ github.workspace }}
