@@ -28,6 +28,8 @@ async function getShellProfileContents() {
     profileFile = path.join(os.homedir(), ".zshrc");
   } else if (shell === "bash") {
     profileFile = path.join(os.homedir(), ".bashrc");
+  } else if (shell === "cmd") {
+    profileFile = path.join(os.homedir(), "gsm-path.cmd");
   } else {
     // fallback
     profileFile = path.join(os.homedir(), ".profile");
@@ -46,26 +48,48 @@ async function getShellProfileContents() {
   return { profileFile, content, shell };
 }
 
-export async function addToPath(folderPath: string) {
+export async function addToPath(folderPath: string): Promise<boolean> {
   const { profileFile, content, shell } = await getShellProfileContents();
   let exportLine = "";
 
-  if (shell === "powershell") {
-    exportLine = `if (-not $env:PATH.split(';').Contains('${folderPath}')) { $env:PATH += ';${folderPath}' }\n`;
-  } else {
-    // Even on Windows, Bash/Zsh use ':' as delimiter
-    exportLine = `export PATH="$PATH:${folderPath}"\n`;
+  if (shell === "cmd") {
+    const escapedPath = folderPath.replace(/'/g, "''");
+    const command = [
+      `$folderPath = '${escapedPath}'`,
+      "$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')",
+      "$entries = @($userPath -split ';' | Where-Object { $_ })",
+      "if ($entries -contains $folderPath) { exit 10 }",
+      "$entries += $folderPath",
+      "[Environment]::SetEnvironmentVariable('Path', ($entries -join ';'), 'User')",
+    ].join("; ");
+    const result = spawnSync("powershell", ["-NoProfile", "-Command", command], {
+      encoding: "utf8",
+    });
+    if (result.status === 10) {
+      console.log(`${folderPath} already in your PATH.`);
+      return false;
+    }
+    if (result.status !== 0) {
+      throw new Error(`Could not add ${folderPath} to the Windows PATH.`);
+    }
+    console.log(`Added ${folderPath} to the Windows PATH.`);
+    console.log("Open a new Command Prompt for the PATH change to take effect.");
+    return true;
   }
 
   if (content.includes(folderPath)) {
     console.log(`${folderPath} already in your PATH.`);
-    return;
+    return false;
   }
 
-  // Ensure directory for profile exists (especially for PowerShell)
-  await fs.mkdir(path.dirname(profileFile), { recursive: true });
+  if (shell === "powershell") {
+    const escapedPath = folderPath.replace(/'/g, "''");
+    exportLine = `if (-not $env:PATH.split(';').Contains('${escapedPath}')) { $env:PATH += ';${escapedPath}' }\n`;
+  } else {
+    exportLine = `export PATH="$PATH:${folderPath}"\n`;
+  }
 
-  // Append to profile
+  await fs.mkdir(path.dirname(profileFile), { recursive: true });
   await fs.appendFile(profileFile, exportLine);
   console.log(`Added ${folderPath} to your PATH in ${profileFile}.`);
   if (shell === "powershell") {
@@ -73,14 +97,34 @@ export async function addToPath(folderPath: string) {
   } else {
     console.log(`Please run: source ${profileFile} or restart your terminal.`);
   }
+  return true;
 }
 
 export async function removeFromPath(folderPath: string) {
   const { profileFile, content, shell } = await getShellProfileContents();
 
+  if (shell === "cmd") {
+    const escapedPath = folderPath.replace(/'/g, "''");
+    const command = [
+      "$folderPath = '" + escapedPath + "'",
+      "$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')",
+      "$entries = @($userPath -split ';' | Where-Object { $_ -and $_ -ne $folderPath })",
+      "[Environment]::SetEnvironmentVariable('Path', ($entries -join ';'), 'User')",
+    ].join("; ");
+    const result = spawnSync("powershell", ["-NoProfile", "-Command", command], {
+      encoding: "utf8",
+    });
+    if (result.status !== 0) {
+      throw new Error(`Could not remove ${folderPath} from the Windows PATH.`);
+    }
+    console.log(`Removed ${folderPath} from the Windows PATH.`);
+    return;
+  }
+
   let exportLine = "";
   if (shell === "powershell") {
-    exportLine = `if (-not $env:PATH.split(';').Contains('${folderPath}')) { $env:PATH += ';${folderPath}' }`;
+    const escapedPath = folderPath.replace(/'/g, "''");
+    exportLine = `if (-not $env:PATH.split(';').Contains('${escapedPath}')) { $env:PATH += ';${escapedPath}' }`;
   } else {
     exportLine = `export PATH="$PATH:${folderPath}"`;
   }
@@ -229,11 +273,15 @@ export class FileManager {
     await fs.rename(sourcePath, destinationPath);
   }
 
-  static async getFileSize(filepath: string): Promise<number> {
+  static async stat(filepath: string) {
     if (!(await this.exists(filepath))) {
       throw new Error(`File not found: ${filepath}`);
     }
-    const stats = await fs.stat(filepath);
+    return await fs.stat(filepath);
+  }
+
+  static async getFileSize(filepath: string): Promise<number> {
+    const stats = await this.stat(filepath);
     return stats.size;
   }
 }

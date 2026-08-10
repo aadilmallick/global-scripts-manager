@@ -1,6 +1,6 @@
 # Usage Guide
 
-GSM is a menu-driven tool. Everything is selected with arrow keys from an interactive prompt, so there are no subcommands or flags to memorize.
+GSM is primarily a menu-driven tool. Everything in the interactive mode is selected with arrow keys, and the compiled binary also supports the non-interactive `gsm <filepath> [--global]` registration command.
 
 ```bash
 deno task start        # from source
@@ -23,7 +23,34 @@ Welcome to Global Scripts Manager. What would you like to do with your scripts t
 
 ---
 
-## 1. Create script
+## 1. Register an existing script from the command line
+
+The compiled binary accepts a filepath as a non-interactive registration command:
+
+```bash
+gsm /path/to/my-script.sh
+```
+
+GSM copies the existing file into its managed storage and adds a record to `scripts.json` as a local script. The source file is not modified.
+
+Use `--global` to also add the managed script folder to the detected shell profile's PATH:
+
+```bash
+gsm /path/to/my-script.sh --global
+```
+
+The flag may appear before or after the filepath. After a successful global registration, source your shell profile or start a new terminal. On Windows, the registered name is derived from the filename without its extension; use a valid PowerShell or executable script filename.
+
+Rules:
+
+- The source path must point to an existing regular file.
+- The filename stem becomes the GSM name: `hello.sh` becomes `hello`.
+- Names may contain only letters, numbers, hyphens, and underscores.
+- GSM rejects duplicate registered names.
+- Registration copies the file, preserving the source contents and making the managed copy executable.
+- Registration is idempotency-safe: rerunning the command with the same name is rejected instead of overwriting an existing GSM script.
+
+## 2. Create script
 
 Walks you through adding a new script:
 
@@ -38,7 +65,7 @@ Walks you through adding a new script:
 
 > The file is stored at `<root>/scripts/<name>-<id>/<name>` — the folder (not the file) is what goes on your `$PATH`, so running `<name>` in any directory executes your script.
 
-## 2. Delete script
+## 3. Delete script
 
 1. Pick a script from the list.
 2. **Delete all logs?** — `logs` are filepath records kept on the script model; confirm to remove those files.
@@ -46,7 +73,7 @@ Walks you through adding a new script:
 4. If the script was global, GSM first removes its folder from your PATH profile.
 5. The script is removed from the model and `scripts.json` is rewritten.
 
-## 3. Edit script
+## 4. Edit script
 
 Pick a script, then work through a sub-menu until you select **save changes**:
 
@@ -60,7 +87,7 @@ Pick a script, then work through a sub-menu until you select **save changes**:
 
 Nothing is persisted until you choose **save changes** (file renames and PATH edits do happen immediately though).
 
-## 4. List scripts
+## 5. List scripts
 
 Three views:
 
@@ -68,7 +95,7 @@ Three views:
 - **view json** — opens `scripts.json` in your chosen editor.
 - **quick list** — prints just the script names in green, one per line.
 
-## 5. Copy script to clipboard
+## 6. Copy script to clipboard
 
 Pick a script; its file contents are copied to the system clipboard via:
 
@@ -78,7 +105,7 @@ Pick a script; its file contents are copied to the system clipboard via:
 | Windows | `clip` |
 | Linux | `xclip -selection clipboard`, falling back to `wl-copy` (error if neither is installed) |
 
-## 6. Open script in editor
+## 7. Open script in editor
 
 Pick a script, then choose an editor:
 
@@ -88,7 +115,7 @@ Pick a script, then choose an editor:
   - Linux: first available of `x-terminal-emulator`, `gnome-terminal`, `konsole`, `xfce4-terminal`, `xterm`
   - Windows: `cmd /c start cmd /c <editor> "<path>"`
 
-## 7. Quit
+## 8. Quit
 
 Confirms ("are you sure you want to quit?") before exiting with `Goodbye!`. SIGINT errors that surface through the action flow are caught in `main.ts` and exit with `Goodbye!` as well.
 

@@ -36,13 +36,23 @@ GSM is a single-process, menu-driven terminal application written in Deno 2 + Ty
 ### `main.ts` — orchestration (entry point)
 - Bootstraps the model layer: `PathsHandler` → `ScriptsJSONHandler` → `ScriptsModel`.
 - `chooseAction()` renders the main menu and dispatches to a handler per action.
-- Contains **all** action flows: `createScript`, `deleteScript`, `editScript`, `listScripts`, `copyScriptToClipboard`, `openScriptInEditor`, `quit`, plus the shared `chooseScript()` picker and `openPathInEditor()` helper.
+- Contains **all** interactive action flows: `createScript`, `deleteScript`, `editScript`, `listScripts`, `copyScriptToClipboard`, `openScriptInEditor`, `quit`, plus the shared `chooseScript()` picker and `openPathInEditor()` helper.
+- Dispatches `gsm <filepath> [--global]` to the existing-script registration service before starting the interactive menu.
 - Handles `SIGINT` (prints `Goodbye!` and exits).
 - Runs only when executed directly (`if (import.meta.main)`), so modules can be imported in tests without side effects.
 
 ### `globals.ts` — configuration
 - Computes `rootPath` from `ROOT_FOLDER` env var (default: `~/.global_scripts_manager`).
 - Exports `globals.scriptsPath` (`<root>/scripts`) and `globals.jsonFolderPath` (`<root>`).
+
+### `api/commandArgs.ts` — non-interactive argument parsing
+- Parses the optional filepath and `--global` flag for existing-script registration.
+- Rejects unknown flags, duplicate flags, multiple filepaths, and missing filepaths.
+
+### `api/scriptRegistration.ts` — existing-script import
+- Validates a regular source file and a shell-safe filename stem.
+- Copies it into GSM-managed storage, persists metadata, and optionally adds the managed folder to PATH.
+- Rolls back the model and managed folder when registration fails.
 
 ### `api/CLI.ts` — platform & process utilities
 - Platform detection: `isLinux`, `isWindows`, `isMacOS`.

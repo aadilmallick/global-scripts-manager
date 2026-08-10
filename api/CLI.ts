@@ -30,13 +30,14 @@ export default class CLI {
   }
 
   static getShell() {
-    const shell = process.env.SHELL || "";
-    if (shell.includes("zsh")) return "zsh";
-    if (shell.includes("bash")) return "bash";
     if (this.isWindows()) {
       if (process.env.PSModulePath) return "powershell";
       return "cmd";
     }
+
+    const shell = process.env.SHELL || "";
+    if (shell.includes("zsh")) return "zsh";
+    if (shell.includes("bash")) return "bash";
     return "sh";
   }
 

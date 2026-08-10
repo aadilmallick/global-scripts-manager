@@ -14,6 +14,7 @@ Welcome to the documentation for **Global Scripts Manager (GSM)**, an interactiv
 | [Data Model](data-model.md) | Users & contributors | The `Script` shape, `scripts.json` schema, on-disk layout, PATH behavior, env vars |
 | [API Reference](api-reference.md) | Contributors | Module-by-module reference of the public functions/classes |
 | [Development](development.md) | Contributors | Local dev workflow, testing, Docker, CI/release pipeline, known issues |
+| [Roadmap](roadmap.md) | Users & contributors | Prioritized product, reliability, automation, and distribution improvements |
 
 Companion file: [`AGENTS.md`](../AGENTS.md) at the repo root is a condensed, codebase-oriented guide for AI agents and developers working on the code.
 

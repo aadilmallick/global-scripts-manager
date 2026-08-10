@@ -94,7 +94,9 @@ jobs:
           merge-multiple: true
 
       - name: Generate checksums and Homebrew formula
-        run: sh scripts/generate_homebrew_formula.sh "${GITHUB_REF_NAME}" release-assets release-assets
+        env:
+          WORKSPACE_DIR: ${{ github.workspace }}
+        run: sh "$WORKSPACE_DIR/scripts/generate_homebrew_formula.sh" "${GITHUB_REF_NAME}" release-assets release-assets
 
       - name: Publish release and attach binaries
         uses: softprops/action-gh-release@v2

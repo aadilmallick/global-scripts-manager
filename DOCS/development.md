@@ -4,6 +4,15 @@ Everything a contributor needs to work on GSM. For AI agents, the condensed vers
 
 ## Tooling
 
+The non-interactive registration mode is:
+
+```bash
+gsm <filepath> [--global]
+```
+
+It is implemented by `api/commandArgs.ts` and `api/scriptRegistration.ts`; the interactive menu remains the default when no arguments are provided. Registration copies an existing regular file into `<root>/scripts/<name>-<id>/<name>`, persists the metadata, and optionally calls the existing `addToPath` helper for the managed directory.
+
+
 - **Deno 2.x** (only runtime dependency). No Node/npm install step — npm packages (`ora`, `inquirer`, `@inquirer/prompts`, `gradient-string`, `figlet`) are pulled at runtime via `npm:` specifiers and locked in `deno.lock`.
 - **VS Code**: `.vscode/settings.json` enables the official Deno extension (`"deno.enable": true`).
 - **No formatter/linter config** — `deno fmt` and `deno lint` run with Deno defaults. ⚠️ Neither passes on the existing codebase today (17 unformatted files; 34 lint problems — see [Known issues](#known-issues)).
@@ -46,6 +55,7 @@ Use `deno test -A ...` (or add `--allow-env`) when running tests.
 ## Testing
 
 - Test file: `main_test.ts` (Deno's built-in test runner, `@std/assert`).
+- Registration tests cover argument parsing and local import/persistence using a temporary data root.
 - Test naming/structure: `Deno.test(async function name() { ... })`.
 - There is currently **one** test (chunking in `TextStreamer`). The model (`ScriptsModel`, `PathsHandler`, `ScriptsJSONHandler`), tag parsing, and platform utilities are all untested — good candidates for expansion. Note `ScriptsModel` and `globals.ts` are already importable without side effects.
 

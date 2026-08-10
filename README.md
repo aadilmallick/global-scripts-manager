@@ -75,6 +75,22 @@ Verify installation:
 which gsm
 ```
 
+## Register an existing script
+
+Add an existing script file to GSM's managed library:
+
+```bash
+gsm /path/to/my-script.sh
+```
+
+GSM copies the file into its managed storage and records it in `scripts.json`. Add `--global` to also add the managed script folder to your shell PATH:
+
+```bash
+gsm /path/to/my-script.sh --global
+```
+
+The filename becomes the GSM script name. Supported names contain only letters, numbers, hyphens, and underscores. The command is available for macOS, Linux, and Windows binaries; on Windows use a PowerShell or `.exe` script filename appropriate to your shell.
+
 ## Personal learning
 
 ### Adding cron jobns

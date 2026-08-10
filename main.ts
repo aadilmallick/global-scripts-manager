@@ -30,6 +30,8 @@ import {
 } from "jsr:@std/internal@^1.0.5/styles";
 import CLI from "./api/CLI.ts";
 import { spawn } from "node:child_process";
+import { parseRegisterScriptArgs } from "./api/commandArgs.ts";
+import { registerScript } from "./api/scriptRegistration.ts";
 // Learn more at https://docs.deno.com/runtime/manual/examples/module_metadata#concepts
 
 const pathsHandler = new PathsHandler(
@@ -53,14 +55,33 @@ async function streamText(text: string) {
 
 if (import.meta.main) {
   try {
-    chooseAction();
+    const registerArgs = parseRegisterScriptArgs(Deno.args);
+    if (registerArgs) {
+      const registeredScript = await registerScript(
+        registerArgs,
+        pathsHandler,
+        scriptModel,
+        jsonHandler
+      );
+      console.log(
+        `Registered ${registeredScript.name} at ${registeredScript.filepath}`
+      );
+      if (registeredScript.isGlobal) {
+        console.log(
+          "Added the managed script folder to PATH. Restart your shell or source your profile."
+        );
+      }
+    } else {
+      await chooseAction();
+    }
   } catch (error) {
     // check if error is SIGINT
     if (error instanceof Error && error.message.includes("SIGINT")) {
       console.log("Goodbye!");
       Deno.exit();
     }
-    throw error;
+    console.error(error instanceof Error ? error.message : error);
+    Deno.exit(1);
   }
 }
 

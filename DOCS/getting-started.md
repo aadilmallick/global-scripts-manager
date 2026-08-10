@@ -11,6 +11,22 @@ This guide covers running **Global Scripts Manager (GSM)** — from source, as a
   The project targets Deno 2. The CI build uses Deno `v2.9.3` because Windows ARM64 compilation requires Deno 2.9.3 or newer. The Docker image uses `denoland/deno:2.3.5` for runtime development.
 - A POSIX shell on Unix/macOS (bash or zsh) or PowerShell/cmd on Windows.
 
+## Register an existing script
+
+After installing GSM, register an existing script in the managed library:
+
+```bash
+gsm /path/to/my-script.sh
+```
+
+Add `--global` to put the managed script folder on your shell PATH:
+
+```bash
+gsm /path/to/my-script.sh --global
+```
+
+GSM derives the registered name from the filename, copies the source into managed storage, and writes the metadata to `scripts.json`. The source file is not changed. Names may contain only letters, numbers, hyphens, and underscores.
+
 ## Run from source
 
 ```bash
