@@ -1,3 +1,5 @@
+// Include web coverage in the existing CI test entry point.
+import "./web/serverCases.ts";
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import { basename, join } from "node:path";
 import { parseRegisterScriptArgs } from "./api/commandArgs.ts";

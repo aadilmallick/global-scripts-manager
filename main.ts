@@ -34,6 +34,12 @@ import { parseRegisterScriptArgs } from "./api/commandArgs.ts";
 import { registerScript } from "./api/scriptRegistration.ts";
 // Learn more at https://docs.deno.com/runtime/manual/examples/module_metadata#concepts
 
+if (import.meta.main && Deno.args[0] === "--web") {
+  const { serveWeb } = await import("./web/server.ts");
+  await serveWeb(Deno.args.slice(1));
+  Deno.exit();
+}
+
 const pathsHandler = new PathsHandler(
   globals.jsonFolderPath,
   globals.scriptsPath

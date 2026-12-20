@@ -1,5 +1,6 @@
 {
   "tasks": {
+    "web": "deno run -A main.ts --web",
     "start": "deno run -A main.ts"
   },
   "imports": {

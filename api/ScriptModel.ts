@@ -159,7 +159,19 @@ export class ScriptsJSONHandler {
     }
   }
 
-  private async write(data: JSONFileStructure) {
+  private async write(data: JSONFileStructure, atomic: boolean) {
+    if (atomic) {
+      const target = this.pathsHandler.jsonFilePath;
+      const temp = await Deno.makeTempFile({ dir: this.pathsHandler.jsonfolderpath });
+      try {
+        await Deno.writeTextFile(temp, JSON.stringify(data, null, 2));
+        await Deno.rename(temp, target);
+      } catch (error) {
+        await Deno.remove(temp).catch(console.error);
+        throw error;
+      }
+      return;
+    }
     await fs.writeFile(
       this.pathsHandler.jsonFilePath,
       JSON.stringify(data, null, 2),
@@ -169,14 +181,14 @@ export class ScriptsJSONHandler {
     );
   }
 
-  async writeScriptsToFile(scripts: Script[]) {
+  async writeScriptsToFile(scripts: Script[], { atomic = false } = {}) {
     await this.upsertFolder();
     await this.write({
       metadata: {
         tags: [...this.tags],
       },
       scripts,
-    });
+    }, atomic);
   }
 
   addTags(tags: string[]) {
