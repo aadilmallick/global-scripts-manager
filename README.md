@@ -11,6 +11,33 @@ A command-line tool for managing global scripts across your system. This tool he
 
 Built with Deno, this tool provides an interactive interface to streamline your script management workflow. It maintains a central repository of your scripts while handling all the complexity of making them globally accessible.
 
+## Local web interface
+
+Run `gsm --web` or `deno task web` from a source checkout. Open the private
+link printed in your terminal. Press Ctrl+C in the terminal to stop the server.
+
+GSM uses `ROOT_FOLDER` or defaults to `~/.global_scripts_manager`. To override
+it, run `gsm --web /path/to/library` or click the folder in the header and
+enter the directory containing `scripts.json`. A new startup library is
+initialized when you save your first script. Browser folder changes apply to
+the current page only.
+
+![GSM script library showing example scripts and the source preview](DOCS/web.png)
+
+- Press `/` to search names, descriptions, and tags. Filter by Global or Local.
+- Create, preview, copy, edit, rename, and delete managed UTF-8 scripts.
+  Renames keep the existing folder on PATH. Deleting a script removes its
+  managed file and leaves unrelated files alone.
+- Global access changes your shell profile or Windows user PATH. Restart your
+  terminal after changing it. Use only trusted libraries.
+- Use Refresh after external edits. Avoid writing from the CLI and web
+  interface simultaneously. The editor rejects stale saves, but separate
+  processes do not share a lock.
+
+The server listens on `127.0.0.1` and serves its own assets. Keep the link
+private. It grants read and write access to your scripts for this session.
+The browser never runs scripts.
+
 ## Documentation
 
 - **Project landing page:** [global-scripts-manager.github.io](https://aadilmallick.github.io/global-scripts-manager/)

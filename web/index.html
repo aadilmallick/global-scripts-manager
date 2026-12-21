@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Script library · GSM</title>
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="row wrap">
+        <strong><span class="logo" data-icon="terminal"></span> GSM</strong>
+        <span class="brand">Global Scripts Manager</span>
+        <button id="folder" class="quiet push" data-icon="folder"
+          title="Change library folder">Library folder</button>
+        <button id="refresh" class="quiet" aria-label="Refresh library"
+          title="Refresh library" data-icon="refresh"></button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div
+        class="row title"><h1>Script library</h1><button class="primary push" id="create" data-icon="plus">New script</button></div>
+      <p id="status" role="status"></p>
+      <div class="workspace">
+        <section aria-label="Script library" class="sidebar">
+          <div class="tools">
+            <label
+              data-icon="search"><input type="search" id="search" aria-label="Search scripts" placeholder="Search scripts or tags"><kbd>/</kbd></label>
+            <div class="row"
+              id="filters"><button aria-pressed="true">All</button><button aria-pressed="false">Global</button><button aria-pressed="false">Local</button><span id="count" class="push" aria-live="polite"></span></div>
+          </div>
+          <div id="list"></div>
+        </section>
+        <article>
+          <div
+            id="empty"><span class="symbol" data-icon="terminal"></span><h2 id="message">Loading scripts…</h2><p id="hint"></p></div>
+          <div id="detail" hidden>
+            <div
+              class="row"><h2 id="heading"></h2><button class="push" id="edit" data-icon="edit">Edit</button><button id="remove" class="quiet" data-icon="trash" aria-label="Delete script" title="Delete script"></button></div>
+            <p id="description"></p>
+            <div class="row" id="labels"></div>
+            <div class="source">
+              <div
+                class="row"><span data-icon="code" id="filename"></span><button id="copy" class="push" data-icon="copy">Copy</button></div>
+              <pre tabindex="0" aria-label="Source code"><code></code></pre>
+            </div>
+            <div
+              class="row path"><span data-icon="folder" id="filepath"></span><button class="quiet" id="copyPath" data-icon="copy" aria-label="Copy file path" title="Copy file path"></button></div>
+          </div>
+        </article>
+      </div>
+    </main>
+    <dialog id="editor" aria-labelledby="editTitle">
+      <form>
+        <h1 id="editTitle">New script</h1>
+        <div class="fields">
+          <label>Name<input autofocus name="name" pattern="[A-Za-z0-9_\-]+" required title="Letters, numbers, underscores and hyphens" placeholder="backup-db" autocomplete="off"></label>
+          <label>Tags <small>comma separated</small><input name="tags" placeholder="database, ops"></label>
+        </div>
+        <label>Description<input name="description" placeholder="What does this script do?"></label>
+        <label>Source code<textarea name="body" rows="13" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></label>
+        <label
+          class="row"><input type="checkbox" name="isGlobal">Global · Add to PATH</label>
+        <small>Changing global access updates your shell profile or user PATH. Restart your terminal afterward.</small>
+        <p role="alert"></p>
+        <footer><button type="button">Cancel</button><button class="primary">Save changes</button></footer>
+      </form>
+    </dialog>
+    <dialog id="deletion" aria-labelledby="deleteTitle">
+      <form>
+        <h1 id="deleteTitle">Delete script?</h1>
+        <p id="warning"></p>
+        <p role="alert"></p>
+        <footer><button autofocus type="button">Cancel</button><button class="danger">Delete script</button></footer>
+      </form>
+    </dialog>
+    <dialog id="location" aria-labelledby="locationTitle">
+      <form>
+        <h1 id="locationTitle">Library folder</h1>
+        <label>GSM data folder<input name="root" autofocus placeholder="~/.global_scripts_manager" autocomplete="off"></label>
+        <p>Choose the folder containing scripts.json. Leave blank to return to the startup folder.</p>
+        <p role="alert"></p>
+        <footer><button type="button">Cancel</button><button class="primary">Open library</button></footer>
+      </form>
+    </dialog>
+  </body>
+</html>
